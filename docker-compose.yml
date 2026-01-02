@@ -1,0 +1,58 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: shortener_backend
+    restart: unless-stopped
+    environment:
+      BACKEND_PORT: ${VITE_BACKEND_PORT:-}
+      DB_FILE_NAME: ${DB_FILE_NAME:-}
+      VITE_BACKEND_TOKEN: ${VITE_BACKEND_TOKEN:-}
+    ports:
+      - "3000:3000"
+    #networks:
+    #  - proxy
+    #labels:
+    #  - "traefik.enable=true"
+    #  - "traefik.http.routers.your-label-shortener-api.rule=Host(`yourdomain.com`) && PathPrefix(`/api`)"
+    #  - "traefik.http.routers.your-label-shortener-api.entrypoints=websecure"
+    #  - "traefik.http.services.your-label-shortener-api.loadbalancer.server.port=3000"
+    #  - "traefik.http.middlewares.shortener-strip-api.stripprefix.prefixes=/api"
+    #  - "traefik.http.routers.your-label-shortener-api.middlewares=shortener-strip-api"
+    volumes:
+      - shortener_data:/app/data
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_BACKEND_API_URL: ${VITE_BACKEND_API_URL:-}
+        VITE_BACKEND_PORT: ${VITE_BACKEND_PORT:-}
+        VITE_BACKEND_TOKEN: ${VITE_BACKEND_TOKEN:-}
+    container_name: shortener_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    #networks:
+    #  - proxy
+    #labels:
+    #  - "traefik.enable=true"
+    #  - "traefik.http.routers.your-label-shortener-public.rule=Host(`yourdomain.com`)"
+    #  - "traefik.http.routers.your-label-shortener-public.entrypoints=websecure"
+    #  - "traefik.http.routers.your-label-shortener-public.service=your-label-shortener"
+    #  - "traefik.http.routers.your-label-shortener-app.rule=Host(`yourdomain.com`) && (Path(`/`) || Path(`/login`) || PathPrefix(`/analytics`) || PathPrefix(`/qr-codes`) || PathPrefix(`/settings`))"
+    #  - "traefik.http.routers.your-label-shortener-app.entrypoints=websecure"
+    #  - "traefik.http.routers.your-label-shortener-app.middlewares=shortener-auth"
+    #  - "traefik.http.routers.your-label-shortener-app.service=your-label-shortener"
+    #  - "traefik.http.services.your-label-shortener.loadbalancer.server.port=80"
+    #  - "traefik.http.middlewares.shortener-auth.basicauth.users=youruser:yourhashedpassword"
+
+volumes:
+  shortener_data:
+#networks:
+#  proxy:
+#    external: true

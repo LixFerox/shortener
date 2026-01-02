@@ -1,0 +1,13 @@
+{
+	"name": "shortener",
+	"scripts": {
+		"check": "biome check --write .",
+		"db": "cd backend && npx drizzle-kit generate && npx drizzle-kit push",
+		"dev:backend": "cd backend && npx tsx watch src/index.ts",
+		"dev:frontend": "cd frontend && pnpm dev",
+		"dev": "pnpm run dev:backend & pnpm run dev:frontend"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.3.2"
+	}
+}
